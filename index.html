@@ -136,7 +136,7 @@ const $=i=>document.getElementById(i), STEP=3;
 const BALL=[-35,-21], QUARTERS=[-18,-14,-10,-6], END=(12-1)*STEP;
 const NAMES=['Primera','Segunda','Tercera','Cuarta','Quinta','Sexta','Séptima','Octava','Novena','Décima','Undécima','Duodécima'];
 
-$('grapes').innerHTML=NAMES.map((_,i)=>`<li><svg viewBox="0 0 60 80" aria-hidden="true"><path d="M30 15Q30 8 33 3M25 14H35" fill="none" stroke="#a8874a" stroke-width="3.5" stroke-linecap="round"/><path class="skin" d="M30 13C44 13 52 28 52 46C52 65 43 79 30 79C17 79 8 65 8 46C8 28 16 13 30 13z"/><path class="shine" d="M22 70Q30 75 39 69M43 28Q47 36 47 45" fill="none" stroke="#e9f7a6" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><path class="shine" d="M14 41Q15 28 24 24" fill="none" stroke="#f8ffd9" stroke-width="5" stroke-linecap="round"/><text x="30" y="58">${i+1}</text></svg></li>`).join('');
+$('grapes').innerHTML=NAMES.map((_,i)=>`<li><svg viewBox="0 0 60 73" aria-hidden="true"><path d="M30 15Q30 8 33 3M25 14H35" fill="none" stroke="#a8874a" stroke-width="3.5" stroke-linecap="round"/><path class="skin" d="M30 14C46 14 57 26 57 42C57 59 46 71 30 71C14 71 3 59 3 42C3 26 14 14 30 14z"/><path class="shine" d="M21 63Q30 67 40 62M46 26Q51 33 51 41" fill="none" stroke="#e9f7a6" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><path class="shine" d="M11 39Q12 27 22 22" fill="none" stroke="#f8ffd9" stroke-width="5" stroke-linecap="round"/><text x="30" y="51">${i+1}</text></svg></li>`).join('');
 $('nums').innerHTML=['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].map((n,i)=>`<text transform="rotate(${i*30} 320 412) translate(320 337)">${n}</text>`).join('');
 $('fire').innerHTML=[[90,130,'#bfe04a'],[540,90,'#ff7a59'],[-190,210,'#ffe08a'],[800,240,'#bfe04a'],[-420,90,'#ff7a59'],[330,-40,'#ffe08a']].map(([x,y,c],k)=>`<g class="burst" stroke="${c}">${Array.from({length:14},(_,i)=>{const a=i*Math.PI/7;return `<line style="animation-delay:${-k*.45}s" x1="${x+18*Math.cos(a)}" y1="${y+18*Math.sin(a)}" x2="${x+125*Math.cos(a)}" y2="${y+125*Math.sin(a)}"/>`}).join('')}</g>`).join('');
 
@@ -246,7 +246,7 @@ function draw(){
     phase=q?`Cuarto ${q} de 4. ¡Todavía no comas!`
       :s>=BALL[0]?'Baja la bola. Uvas preparadas…'
       :s>=-60?'Último minuto. ¡Coged las uvas!'
-      :'En los cuartos, no comas aún. Después, una uva cada 3 segundos.';
+      :'¡No te equivoques y comas en los cuartos! Después, una uva cada 3 segundos.';
   }else if(!done){big=String(n);phase=`${NAMES[n-1]} campanada. ¡Uva!`}
   else{big=rehearsal?'¡Ensayado!':`¡Feliz ${year}!`;phase=rehearsal?'Ya estáis listos para las de verdad.':`¡Feliz año nuevo desde ${CITIES[zone]}!`}
   if(big!==shown){
