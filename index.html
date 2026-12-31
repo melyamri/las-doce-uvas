@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Las doce uvas</title>
+<meta name="description" content="Cuenta atrás de Nochevieja al estilo de la Puerta del Sol: cuartos, doce campanadas y doce uvas en tu zona horaria, con ensayo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--sky:#06303a;--sky2:#12616a;--ink:#fff3dc;--stone:#f3dfb9;--shade:#d2b283;--brick:#b5432c;--dark:#041d24;--grape:#bfe04a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--dark);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;background:linear-gradient(var(--sky),var(--sky2) 85%);overflow:hidden}
+#info{position:relative;z-index:2;align-self:center;padding:24px 16px 21vh max(5vw,16px)}
+h1{font:400 clamp(20px,2.4vw,30px)/1.1 "Alfa Slab One",Rockwell,serif;margin:0 0 10px}
+#big{font:400 clamp(52px,8.2vw,124px)/1 "Alfa Slab One",Rockwell,serif;white-space:nowrap;margin:0}
+#big i{font-style:normal;display:inline-block;width:.74em;text-align:center}
+#big i.c{width:.34em}
+#big.word{font-size:clamp(40px,6vw,88px)}
+#phase{font-size:clamp(17px,1.6vw,21px);font-weight:600;margin:12px 0 0;max-width:32em;min-height:3em}
+#time{margin:6px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button{font:700 17px/1.2 Figtree,system-ui,sans-serif;min-height:52px;padding:12px 22px;border-radius:8px;border:2px solid var(--ink);background:var(--sky);color:var(--ink);cursor:pointer}
+#sound[aria-pressed=false]{background:var(--grape);border-color:var(--grape);color:#10230a}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#stage{position:relative;min-height:0}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#glow{opacity:.25;transition:opacity 1.6s}
+#glow.on{opacity:1;transition:none}
+#grapes{grid-column:1/-1;position:relative;z-index:2;background:var(--dark);list-style:none;margin:0;padding:16px max(5vw,16px) 20px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;justify-items:center}
+#grapes li{width:min(100%,62px);transition:transform .25s}
+#grapes svg{display:block;width:100%;overflow:visible}
+#grapes text{font:400 21px "Alfa Slab One",Rockwell,serif;text-anchor:middle;fill:#1c3208}
+#grapes .skin{fill:url(#uva)}
+#grapes .eaten .skin{fill:none;stroke:#7fa0a0;stroke-width:2;stroke-dasharray:5 4}
+#grapes .eaten .shine{display:none}
+#grapes .eaten text{fill:#a9c4c2}
+#grapes .now{transform:scale(1.25) rotate(-6deg)}
+#grapes .now .skin{fill:#fff3dc}#grapes .now text{fill:#b5432c}
+#tip{margin:12px 0 0}#tip a{display:inline-block;padding:10px 0;color:var(--ink);font-weight:600;text-underline-offset:4px}
+label{display:block;margin-top:10px;font-weight:600}
+select{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:44px;max-width:100%;padding:8px 12px;margin-left:6px;border-radius:8px;border:2px solid #7fa0a0;background:var(--dark);color:var(--ink)}
+select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.burst line{stroke-width:5;stroke-linecap:round;stroke-dasharray:40 200;animation:b 2.4s ease-out infinite}
+@keyframes b{from{stroke-dashoffset:40;opacity:1}to{stroke-dashoffset:-110;opacity:0}}
+#fire{display:none}.party #fire{display:block}
+@media(max-width:700px),(max-aspect-ratio:1/1){
+main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(250px,1fr) auto}
+#info{padding:18px 16px 0;text-align:center}
+#big{font-size:clamp(50px,17vw,120px)}#big.word{font-size:clamp(38px,12vw,90px)}
+#phase{margin-inline:auto}.btns{justify-content:center;margin-top:10px}
+button{padding:10px 16px;font-size:16px;min-height:48px}
+#stage{margin-top:14px}
+#grapes{grid-template-columns:repeat(6,minmax(0,1fr));padding-block:12px 16px}#grapes li{width:42px}
+}
+@media(prefers-reduced-motion:reduce){.burst line{animation:none}#grapes li,#glow{transition:none}}
+</style></head><body>
+<main id="app">
+<section id="info">
+<h1 id="title">Las doce uvas</h1>
+<p id="big" role="timer">--:--:--</p>
+<p id="phase" aria-live="polite"></p>
+<p id="time"></p>
+<label for="zone">Medianoche de<select id="zone"></select></label>
+<div class="btns"><button id="sound" aria-pressed="false">Activar sonido</button><button id="try">Ensayar</button></div>
+<p id="tip" hidden><a target="_blank" rel="noopener">Invítame a unas uvas en Ko-fi</a></p>
+</section>
+<div id="stage"><svg viewBox="60 0 520 800" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Torre del reloj al estilo de la Puerta del Sol">
+<defs>
+<pattern id="win" width="120" height="150" patternUnits="userSpaceOnUse" x="20" y="672"><path d="M36 128V44a24 24 0 0 1 48 0v84z" fill="#f3dfb9"/><path d="M43 122V46a17 17 0 0 1 34 0v76z" fill="#ffd98a"/><path d="M60 30v92M43 72h34" stroke="#8a3524" stroke-width="3"/></pattern>
+<radialGradient id="g"><stop offset=".4" stop-color="#fff0bd" stop-opacity=".9"/><stop offset="1" stop-color="#fff0bd" stop-opacity="0"/></radialGradient>
+<radialGradient id="uva" cx=".35" cy=".3" r=".8"><stop stop-color="#e3f58c"/><stop offset=".45" stop-color="#b9d944"/><stop offset="1" stop-color="#7a9f22"/></radialGradient>
+<linearGradient id="gold" x2="1"><stop stop-color="#fff2b0"/><stop offset="1" stop-color="#d28f1e"/></linearGradient>
+</defs>
+<g id="fire"></g>
+<!-- fachada -->
+<path d="M-2500 660H3100V800H-2500z" fill="#b5432c"/><path d="M-2500 672H3100V800H-2500z" fill="url(#win)"/>
+<path d="M-2500 636H3100V660H-2500z" fill="#f3dfb9"/><path d="M-2500 660H3100V668H-2500z" fill="#7e2c1d"/>
+<!-- templete, mástil y bola -->
+<path d="M320 8V190" stroke="#dfe9e4" stroke-width="6"/>
+<path d="M262 190Q262 104 320 92Q378 104 378 190M291 190Q291 120 320 92Q349 120 349 190" fill="none" stroke="#dfe9e4" stroke-width="5"/>
+<path d="M256 188H384V200H256z" fill="#dfe9e4"/>
+<g id="ball"><circle r="21" fill="url(#gold)"/><path d="M-21 0H21M0-21Q-16 0 0 21Q16 0 0-21" fill="none" stroke="#a8690f" stroke-width="2"/></g>
+<path d="M240 200H400V258H240z" fill="#f3dfb9"/><path d="M360 200H400V258H360z" fill="#d2b283"/>
+<!-- torre -->
+<path d="M196 276H444V640H196z" fill="#b5432c"/><path d="M400 276H444V640H400z" fill="#8f3221"/>
+<path d="M186 276H222V640H186zM418 276H454V640H418z" fill="#f3dfb9"/><path d="M440 276H454V640H440zM212 276H222V640H212z" fill="#d2b283"/>
+<path d="M164 254H476V270H164z" fill="#fff3dc"/><path d="M176 270H464V282H176z" fill="#d2b283"/>
+<circle id="glow" cx="320" cy="412" r="230" fill="url(#g)"/>
+<circle cx="320" cy="412" r="116" fill="#d2b283"/><circle cx="320" cy="412" r="108" fill="#23302f"/><circle cx="320" cy="412" r="101" fill="#fffaf0"/>
+<g id="nums" font-family="Rockwell,Georgia,serif" font-weight="700" font-size="21" text-anchor="middle" fill="#1b2524"></g>
+<path id="hh" d="M316 424L314 362L320 348L326 362L324 424z" fill="#1b2524"/><path id="mh" d="M317 430L317 334L320 322L323 334L323 430z" fill="#1b2524"/><circle cx="320" cy="412" r="7" fill="#b5432c"/>
+<path d="M130 640L320 556L510 640z" fill="#fff3dc"/><path d="M172 632L320 568L468 632z" fill="#d2b283"/><circle cx="320" cy="608" r="17" fill="#b5432c"/>
+</svg></div>
+<ol id="grapes" aria-label="Las doce uvas"></ol>
+</main>
+<script>
+{
+// Usuario de Ko-fi. El enlace solo aparece si está puesto.
+const KOFI='';
+const $=i=>document.getElementById(i), STEP=3;
+// Segundos respecto a la primera campanada (medianoche).
+const BALL=[-35,-21], QUARTERS=[-18,-14,-10,-6], END=(12-1)*STEP;
+const NAMES=['Primera','Segunda','Tercera','Cuarta','Quinta','Sexta','Séptima','Octava','Novena','Décima','Undécima','Duodécima'];
+
+$('grapes').innerHTML=NAMES.map((_,i)=>`<li><svg viewBox="0 0 60 80" aria-hidden="true"><path d="M30 15Q30 8 33 3M25 14H35" fill="none" stroke="#a8874a" stroke-width="3.5" stroke-linecap="round"/><path class="skin" d="M30 13C44 13 52 28 52 46C52 65 43 79 30 79C17 79 8 65 8 46C8 28 16 13 30 13z"/><path class="shine" d="M22 70Q30 75 39 69M43 28Q47 36 47 45" fill="none" stroke="#e9f7a6" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><path class="shine" d="M14 41Q15 28 24 24" fill="none" stroke="#f8ffd9" stroke-width="5" stroke-linecap="round"/><text x="30" y="58">${i+1}</text></svg></li>`).join('');
+$('nums').innerHTML=['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].map((n,i)=>`<text transform="rotate(${i*30} 320 412) translate(320 337)">${n}</text>`).join('');
+$('fire').innerHTML=[[90,130,'#bfe04a'],[540,90,'#ff7a59'],[-190,210,'#ffe08a'],[800,240,'#bfe04a'],[-420,90,'#ff7a59'],[330,-40,'#ffe08a']].map(([x,y,c],k)=>`<g class="burst" stroke="${c}">${Array.from({length:14},(_,i)=>{const a=i*Math.PI/7;return `<line style="animation-delay:${-k*.45}s" x1="${x+18*Math.cos(a)}" y1="${y+18*Math.sin(a)}" x2="${x+125*Math.cos(a)}" y2="${y+125*Math.sin(a)}"/>`}).join('')}</g>`).join('');
+
+// Cada visitante ve por defecto la medianoche de su propia zona horaria.
+const CITIES={'Asia/Tokyo':'Tokio','Europe/Madrid':'Madrid','Atlantic/Canary':'Canarias','Europe/London':'Londres','Europe/Paris':'París','Europe/Berlin':'Berlín','Europe/Rome':'Roma','Africa/Casablanca':'Casablanca','America/Mexico_City':'Ciudad de México','America/Bogota':'Bogotá','America/Lima':'Lima','America/Caracas':'Caracas','America/Santiago':'Santiago de Chile','America/Argentina/Buenos_Aires':'Buenos Aires','America/Sao_Paulo':'São Paulo','America/New_York':'Nueva York','America/Chicago':'Chicago','America/Los_Angeles':'Los Ángeles','Asia/Dubai':'Dubái','Asia/Kolkata':'India','Asia/Shanghai':'Shanghái','Asia/Seoul':'Seúl','Australia/Sydney':'Sídney','Pacific/Auckland':'Auckland'};
+const mine=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Madrid';
+if(!CITIES[mine]) CITIES[mine]=mine.split('/').pop().replace(/_/g,' ');
+let zone=mine, fmt, cache={};
+const useZone=z=>{zone=z;cache={};fmt=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'})};
+// Diferencia con UTC, en ms, de la zona elegida en ese instante.
+function offset(ms){
+  const k=Math.floor(ms/6e4);
+  if(!(k in cache)){
+    if(Object.keys(cache).length>50) cache={};
+    const p={};for(const x of fmt.formatToParts(k*6e4))p[x.type]=+x.value;
+    cache[k]=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-k*6e4;
+  }
+  return cache[k];
+}
+const local=ms=>new Date(ms+offset(ms));
+function midnight(now){
+  const d=local(now), y=d.getUTCFullYear(), newYearsDay=d.getUTCMonth()===0&&d.getUTCDate()===1;
+  const wall=Date.UTC(newYearsDay?y:y+1,0,1);
+  return wall-offset(wall-offset(wall));
+}
+$('zone').replaceChildren(...[mine,...Object.keys(CITIES).filter(z=>z!==mine)].map(z=>new Option(CITIES[z]+(z===mine?' (tu hora)':''),z)));
+try{const z=localStorage.getItem('uvas-zona');if(CITIES[z])zone=z}catch{}
+$('zone').value=zone;useZone(zone);
+
+if(KOFI){$('tip').hidden=false;$('tip').firstChild.href='https://ko-fi.com/'+KOFI}
+
+let ctx=null, on=false, rehearsal=null, bus=null, planned=null, lock=null;
+
+function bell(t,f,vol,len){
+  for(const [r,a,d] of [[.5,.35,1],[1,.6,.8],[1.19,.4,.6],[1.5,.25,.5],[2,.55,.45],[2.52,.22,.3],[3.01,.18,.22],[4.1,.14,.13],[5.4,.09,.08]]){
+    const o=ctx.createOscillator(), g=ctx.createGain(), e=t+len*d;
+    o.frequency.value=f*r;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,e);
+    o.connect(g).connect(bus);o.start(t);o.stop(e+.05);
+  }
+}
+function silence(){ if(bus){bus.disconnect();bus=null} planned=null }
+// Se programa toda la secuencia de golpe con el reloj de audio, más preciso que los temporizadores.
+function plan(t0){
+  if(!on||!ctx||ctx.state!=='running'||planned===t0) return;
+  const s=(Date.now()-t0)/1000;
+  if(s<-90||s>END) return;
+  silence();planned=t0;
+  bus=ctx.createGain();bus.gain.value=.5;
+  const comp=ctx.createDynamicsCompressor();bus.connect(comp).connect(ctx.destination);
+  const base=ctx.currentTime-s-(ctx.outputLatency||0);
+  const at=(sec,f,v,l)=>{const t=base+sec;if(t>=ctx.currentTime-.05)bell(Math.max(t,ctx.currentTime),f,v,l)};
+  for(let i=0;i<28;i++) at(BALL[0]+i*.5,[1319,1175,1047,988,880,784,698][i%7],.22,1.4);
+  for(const q of QUARTERS){at(q,660,.55,2.4);at(q+.9,523,.55,2.8)}
+  for(let i=0;i<12;i++) at(i*STEP,330,1,i===11?8:4.5);
+}
+async function awake(){ try{ if(!lock||lock.released) lock=await navigator.wakeLock.request('screen') }catch{} }
+async function enable(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback' }catch{}
+  try{
+    if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.onstatechange=()=>{if(ctx.state!=='running')silence();label()}}
+    on=true;await ctx.resume();
+  }catch{on=false}
+  awake();label();tick();
+}
+function label(){
+  const ok=on&&ctx&&ctx.state==='running';
+  $('sound').setAttribute('aria-pressed',!!ok);
+  $('sound').textContent=ok?'Sonido activado':'Activar sonido';
+}
+function stop(){rehearsal=null;silence();tick()}
+
+$('sound').onclick=async()=>{
+  if(on&&ctx.state==='running'){on=false;silence();label();return}
+  await enable();
+  if(ctx&&ctx.state==='running'&&!planned){bus=ctx.createGain();bus.gain.value=.4;bus.connect(ctx.destination);bell(ctx.currentTime+.02,330,.8,2.5)}
+};
+$('try').onclick=async()=>{
+  if(rehearsal) return stop();
+  await enable();silence();
+  rehearsal=Date.now()+38e3;tick();
+};
+$('zone').onchange=e=>{useZone(e.target.value);try{localStorage.setItem('uvas-zona',zone)}catch{} stop()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){ctx.resume().catch(()=>{});awake()}});
+document.addEventListener('pointerdown',()=>{if(on&&ctx.state!=='running')ctx.resume().catch(()=>{})});
+
+function tick(){
+  const now=Date.now(), real=midnight(now), r=(now-real)/1000;
+  // El ensayo nunca pisa las campanadas de verdad.
+  if(rehearsal&&((r>-40&&r<END+5)||(now-rehearsal)/1000>END+9)){rehearsal=null;silence()}
+  plan(rehearsal||real);
+  $('try').disabled=!rehearsal&&r>-125&&r<END+5;
+  $('try').textContent=rehearsal?'Parar ensayo':'Ensayar';
+}
+const set=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
+const two=n=>String(n).padStart(2,'0');
+let shown='';
+function draw(){
+  const now=Date.now(), t0=rehearsal||midnight(now), s=(now-t0)/1000;
+  const year=rehearsal?local(midnight(now)).getUTCFullYear():local(t0).getUTCFullYear();
+  const n=s<0?0:Math.min(12,Math.floor(s/STEP)+1), done=s>=END+STEP;
+  let big,phase;
+  if(s<0){
+    const left=Math.ceil(-s);
+    big=left>=60?[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(two).join(':'):String(left);
+    const q=QUARTERS.filter(x=>s>=x).length;
+    phase=q?`Cuarto ${q} de 4. ¡Todavía no comas!`
+      :s>=BALL[0]?'Baja la bola. Uvas preparadas…'
+      :s>=-60?'Último minuto. ¡Coged las uvas!'
+      :'Primero baja la bola y suenan los cuatro cuartos: no comas aún. Después, una uva cada 3 segundos.';
+  }else if(!done){big=String(n);phase=`${NAMES[n-1]} campanada. ¡Uva!`}
+  else{big=rehearsal?'¡Ensayado!':`¡Feliz ${year}!`;phase=rehearsal?'Ya estáis listos para las de verdad.':`¡Feliz año nuevo desde ${CITIES[zone]}!`}
+  if(big!==shown){
+    shown=big;$('big').className=done?'word':'';
+    $('big').innerHTML=done?big:[...big].map(c=>`<i${c===':'?' class="c"':''}>${c}</i>`).join('');
+  }
+  set('phase',phase);
+  set('title',rehearsal?'Ensayo de las campanadas':s>=0?`Las uvas en ${CITIES[zone]}`:`Para ${year} en ${CITIES[zone]} faltan`);
+  const d=local(now);
+  set('time',`Hora real en ${CITIES[zone]}: ${[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()].map(two).join(':')}`);
+  [...$('grapes').children].forEach((g,i)=>{const c=done||i<n-1?'eaten':i===n-1?'now':'';if(g.className!==c)g.className=c});
+  const strike=(s>=0&&!done&&s%STEP<.35)||QUARTERS.some(q=>s>=q&&s<q+.25);
+  $('glow').setAttribute('class',strike||done?'on':'');
+  $('app').classList.toggle('party',done);
+  // En el ensayo el reloj marca la hora simulada.
+  const c=rehearsal?s:(d.getTime()%432e5)/1000;
+  $('hh').setAttribute('transform',`rotate(${c/120} 320 412)`);
+  $('mh').setAttribute('transform',`rotate(${c%3600/10} 320 412)`);
+  const p=Math.max(0,Math.min(1,(s-BALL[0])/(BALL[1]-BALL[0])));
+  $('ball').setAttribute('transform',`translate(320 ${32+p*134})`);
+  requestAnimationFrame(draw);
+}
+label();tick();setInterval(tick,250);draw();
+}
+</script></body></html>
